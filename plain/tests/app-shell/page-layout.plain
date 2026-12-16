@@ -1,0 +1,19 @@
+---
+module: app-shell
+func_id: page-layout
+---
+
+***conformance tests***
+
+# header-links
+On `GET /`, the header has a link `Shortee` with `href="/"`.
+
+# html-lang
+On `GET /`, the `<html>` element has `lang="en"`.
+
+# hero-content
+`GET /` returns HTTP 200 and a page that shows:
+- a level-1 heading `Shortee`
+- the text `Shortee is an open source URL shortener demo.`
+
+***acceptance tests***

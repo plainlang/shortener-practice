@@ -1,0 +1,53 @@
+---
+description: Shared tech stack, runtime settings, and testing setup of the Shortee web app.
+---
+
+***definitions***
+
+- :App: is the Shortee web application, a URL shortener.
+
+- :AppTitle: is the text `Shortee`.
+
+- :BaseUrl: is the public origin of :App:, read from the environment variable `APP_BASE_URL` (e.g. `http://localhost:3000`), without a trailing slash.
+
+- :PrimaryColor: is `#e0ff6e`.
+
+- :Alert: is a box with an icon followed by a bold message, in one of two types:
+  - success: green text `#15803d` on `#dcfce7`, check-circle icon
+  - error: red text `#dc2626` on `#fee2e2`, warning icon
+
+***implementation reqs***
+
+- :Implementation: is an Express 5 server in TypeScript (strict mode), run on Node.js 22 and managed with pnpm.
+
+- Source code lives under `src/`; `pnpm build` compiles it with `tsc` to `dist/`, and `node dist/server.js` starts :App: on the port in the environment variable `PORT`.
+
+- Pages are HTML rendered on the server from TypeScript template strings, with every inserted value HTML-escaped; there is no client-side framework.
+
+- Client-side behavior is small inline scripts in the page; icons are inline SVG.
+
+- Styling uses Tailwind CSS v4 classes, compiled by `@tailwindcss/cli` during `pnpm build` into one CSS file that :App: serves itself.
+
+- The font is Inter, from `@fontsource/inter`, served by :App: itself.
+
+- `package.json` has the scripts `dev`, `build`, `start`, and the dev dependency `vitest`.
+
+- :UnitTests: use Vitest and sit next to the code they test as `*.test.ts`.
+
+- :UnitTests: are executed via the run script [test_scripts/run_unittests_node.sh](test_scripts/run_unittests_node.sh).
+
+***test reqs***
+
+- :ConformanceTests: are `*.test.ts` files run with Vitest, driving :App: over HTTP with `fetch`, without a browser, at :BaseUrl:, read from `process.env.APP_BASE_URL`.
+
+- :ConformanceTests: read a page by parsing the response HTML with `cheerio`.
+
+- :ConformanceTests: submit a form with an `application/x-www-form-urlencoded` `POST` to the form's action, carrying every field of the form in the fetched HTML, hidden ones included; the outcome is read from the response HTML.
+
+- :ConformanceTests: create short URLs only through the home page form; each case uses the short URLs it created itself.
+
+- :ConformanceTests: must not access the internet.
+
+- :ConformanceTests: are prepared via the prepare script [test_scripts/prepare_environment_node.sh](test_scripts/prepare_environment_node.sh), which installs dependencies and builds :App:; it is run again after every change to :Implementation:.
+
+- :ConformanceTests: are executed via the run script [test_scripts/run_conformance_tests_node.sh](test_scripts/run_conformance_tests_node.sh), which starts the prepared :App:.

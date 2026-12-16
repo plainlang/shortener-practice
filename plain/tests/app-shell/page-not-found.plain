@@ -1,0 +1,11 @@
+---
+module: app-shell
+func_id: page-not-found
+---
+
+***conformance tests***
+
+# unknown-nested-path
+`GET /no/such/page` returns HTTP 404 and the page shows `Page not found` and the header link `Shortee`.
+
+***acceptance tests***

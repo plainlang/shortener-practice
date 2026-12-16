@@ -1,0 +1,58 @@
+---
+description: Shortee URL shortener - home page form that creates short URLs and the result panel to copy them, and the /<alias> redirect.
+imports:
+  - shortee-stack
+base:
+  - app-shell
+---
+
+***definitions***
+
+- :ShortUrl: is a stored mapping from an alias to a URL, kept in the memory of the :App: server process; all are lost when :App: restarts.
+  - `url`: the target URL
+  - `alias`: unique across all :ShortUrl: items
+  - `createdAt`: creation time, millisecond precision
+
+- :ShortenedUrl: of a :ShortUrl: is :BaseUrl:, `/`, and its alias, e.g. `http://localhost:3000/abc123`.
+
+- :ShortenForm: is the form on the home page, below the hero, with browser autocomplete off.
+  - URL field: label `URL` followed by a red `*`, input named `url`, type `url`, required
+  - a `Submit` button in :PrimaryColor:, right-aligned
+
+- :ResultArea: is the area below :ShortenForm: that shows the outcome of the last submission.
+
+- :GeneratedAlias: is 10 random characters, each one of `A`-`Z`, `a`-`z`, `0`-`9`.
+
+***implementation reqs***
+
+- :ShortUrl: items live in one in-memory `Map` keyed by alias; nothing is written to disk.
+
+- :ShortenForm: is a plain HTML form that `POST`s to `/`; the response is the home page showing the outcome, so it works without JavaScript.
+
+- The copy uses the browser Clipboard API.
+
+***functional specs***
+
+# create-short-url
+`GET /` shows :ShortenForm: below the hero, with the URL field empty and :ResultArea: empty; submitting it with a valid URL stores a new :ShortUrl:.
+- While a submission is pending, the `Submit` button is disabled and shows a spinner.
+- `url` is the URL field value with surrounding whitespace removed.
+- `alias` is a new :GeneratedAlias: that no :ShortUrl: has yet.
+- :ResultArea: shows a success :Alert: `Your new URL has been created successfully!`.
+- The URL field is then empty.
+
+# validate-input
+:ShortenForm: rejects an invalid URL field value: nothing is stored and the URL field keeps the submitted value.
+- A value that, after removing surrounding whitespace, is not an absolute URL: :ResultArea: stays empty, the message `URL does not have a valid format` shows in red under the URL field, and the URL field has `aria-invalid="true"` and a red outline.
+- A URL whose origin equals :BaseUrl:: :ResultArea: shows an error :Alert: `Invalid host`.
+
+# result-urls
+Below the success :Alert:, :ResultArea: shows two entries, separated by horizontal rules, under a visually hidden level-2 heading `Shortened URL Result`.
+- A level-3 heading `Old URL`, then a link to the stored `url`, with the URL as its text.
+- A level-3 heading `New URL`, then a link to the :ShortenedUrl:, with the URL as its text.
+- Each link opens in a new tab with `rel="noopener noreferrer"` and ends with an external-link icon.
+- Under each link: `<n> characters`, where `<n>` is the length of that URL.
+- The `New URL` entry has a small outlined `Copy` button with a copy icon. Clicking it puts the :ShortenedUrl: on the clipboard; the button then reads `Copied` with a check icon for 2 seconds, and `Copy` again after.
+
+# redirect-alias
+`GET /<alias>` for a :ShortUrl: returns HTTP 308 with the `Location` header set to its `url`; when no :ShortUrl: has that alias, it returns the same HTTP 404 `Page not found` page as any unknown path.

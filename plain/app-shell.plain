@@ -1,0 +1,20 @@
+---
+description: Shortee page shell - home hero, layout and fallback pages.
+imports:
+  - shortee-stack
+---
+
+***functional specs***
+
+# page-layout
+Every page has a header and the page content.
+- The `<html>` element has `lang="en"`.
+- The header holds a link with text :AppTitle: to `/`.
+- The page content is centered, at most 640 px wide.
+- The page background is `#090909`.
+- The content of the home page `GET /` is the hero:
+  - a visually hidden level-1 heading :AppTitle:
+  - the line `Shortee is an open source URL shortener demo.`, with `Shortee` in :PrimaryColor:
+
+# page-not-found
+A request for a path that matches no page returns HTTP 404 and shows an error :Alert: `Page not found` in the page layout.
