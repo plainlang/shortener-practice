@@ -18,3 +18,8 @@ Every page has a header and the page content.
 
 # page-not-found
 A request for a path that matches no page returns HTTP 404 and shows an error :Alert: `Page not found` in the page layout.
+
+# page-footer
+Every page has a footer below the page content.
+- The footer text is `Built in a regenerative software factory.`
+- The footer text is a link to `https://www.codeplain.ai/`.
