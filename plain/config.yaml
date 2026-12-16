@@ -1,0 +1,6 @@
+unittests-script: test_scripts/run_unittests_node.sh
+conformance-tests-script: test_scripts/run_conformance_tests_node.sh
+prepare-environment-script: test_scripts/prepare_environment_node.sh
+tests-folder: tests
+template-dir: template
+build-dest: ../src

@@ -1,0 +1,5 @@
+# The config file of the regeneration job. The regeneration service reads it at the commit to regenerate.
+# There is no key `output`: the regenerated code is not pushed to this repository.
+spec: plain/shortee.plain
+template: plain/template
+toolchain: node-22

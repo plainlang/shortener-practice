@@ -1,0 +1,28 @@
+# Tells the regeneration service that the main branch has a new commit. After a merge, the service makes the
+# state of the merged pull request the state of the main branch.
+name: regenerate-merged
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+
+jobs:
+  merged:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send the request
+        env:
+          SERVICE_HOST: ${{ secrets.REGENERATION_SERVICE_HOST }}
+        run: |
+          set -euo pipefail
+          token="$(curl -s -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https%3A%2F%2Fregenerate.codeplain.ai" | jq -r .value)"
+          echo "::add-mask::${token}"
+          status="$(curl -s -o answer.json -w '%{http_code}' -X POST -H "Authorization: Bearer ${token}" \
+            "https://${SERVICE_HOST}/merged" || true)"
+          echo "Status: ${status}"
+          jq -r '.message // empty' answer.json 2>/dev/null || true
+          [ "$status" = 200 ]
