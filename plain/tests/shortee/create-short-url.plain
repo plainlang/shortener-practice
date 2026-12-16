@@ -1,0 +1,15 @@
+---
+module: shortee
+func_id: create-short-url
+---
+
+***conformance tests***
+
+# empty-form
+`GET /` shows a textbox labelled `URL` (required, type `url`, empty), an enabled `Submit` button, and no text `Your new URL has been created successfully!`.
+
+# create-url
+Submitting :ShortenForm: with URL `https://example.com/some/path` shows `Your new URL has been created successfully!`.
+- The URL textbox is empty.
+
+***acceptance tests***
